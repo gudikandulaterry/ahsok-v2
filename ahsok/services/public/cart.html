@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Cart - Web Shop</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">
+      <img src="public/logo.jpg" alt="Web Shop Logo">
+    </a>    
+    <nav></nav>
+  </header>
+
+  <main class="cart-container">
+    <h2>Your Cart</h2>
+
+    <!-- ERP Status Indicator -->
+    <div id="erp-status" class="erp-status">ERP: Checking...</div>
+
+    <!-- Warning Message Container -->
+    <div id="cart-warning" class="warning-message" style="display: none;"></div>
+
+    <!-- Empty Cart Message -->
+    <div id="emptyCartMessage" class="hidden">
+      <div class="text-center">
+        <h3>Your cart is empty</h3>
+        <p>Browse our products and add some items to your cart!</p>
+        <a href="index.html" class="btn">Start Shopping</a>
+      </div>
+    </div>
+
+    <!-- Checkout Section -->
+    <div id="checkoutSection">
+      <div id="cartItems" class="cart-items"></div>
+      <p id="totalPrice"><strong>Total:</strong> $<span id="cartTotal">0.00</span></p>
+      <button id="refresh-stock-btn" class="btn btn-secondary">🔄 Refresh Stock</button>
+      <button id="checkoutBtn" class="checkout-btn">Proceed to Checkout</button>
+    </div>
+  </main>
+
+  <nav class="mobile-footer-nav"></nav>
+
+  <script type="module">
+    import { api } from './js/api.js';
+
+    const navLinks = document.querySelector('header nav');
+    const mobileFooterNav = document.querySelector('.mobile-footer-nav');
+    const customer = JSON.parse(localStorage.getItem("customer"));
+    const cartDiv = document.getElementById("cartItems");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+    const refreshStockBtn = document.getElementById("refresh-stock-btn");
+    const totalPriceEl = document.getElementById("totalPrice");
+    const cartTotalEl = document.getElementById("cartTotal");
+    const emptyCartMessage = document.getElementById("emptyCartMessage");
+    const checkoutSection = document.getElementById("checkoutSection");
+    const warningDiv = document.getElementById("cart-warning");
+    const erpStatusDiv = document.getElementById("erp-status");
+
+    if (!customer) {
+      alert("Please login first");
+      window.location.href = "login.html";
+    }
+
+    const imageSrc = customer.profileImage || "images/default-profile.png";
+
+    function renderDesktopNav() {
+      if (!navLinks || !customer) return;
+      navLinks.innerHTML = `
+        <a href="index.html">Home</a> |
+        <a href="cart.html">Cart</a> |
+        <a href="orders.html">Orders</a> |
+        <a href="profile.html" class="profile-link">
+          ${customer.name} <img src="${imageSrc}" alt="Profile" class="nav-profile-img" />
+        </a>`;
+    }
+
+    function renderMobileNav() {
+      if (!mobileFooterNav || !customer) return;
+      mobileFooterNav.innerHTML = `
+        <a href="index.html"><span class="icon">🏠</span><span class="label">Home</span></a>
+        <a href="cart.html"><span class="icon">🛒</span><span class="label">Cart</span></a>
+        <a href="orders.html"><span class="icon">📦</span><span class="label">Orders</span></a>
+        <a href="profile.html"><span class="icon"><img src="${imageSrc}" alt="Profile" class="nav-profile-icon" /></span><span class="label">Profile</span></a>
+      `;
+    }
+
+    async function checkERPStatus() {
+      try {
+        const status = await api.get('/api/erp/health');
+        if (erpStatusDiv) {
+          if (status.status === 'healthy') {
+            erpStatusDiv.textContent = 'ERP: Connected';
+            erpStatusDiv.className = 'erp-status connected';
+          } else {
+            erpStatusDiv.textContent = 'ERP: Issues';
+            erpStatusDiv.className = 'erp-status disconnected';
+          }
+        }
+      } catch {
+        if (erpStatusDiv) {
+          erpStatusDiv.textContent = 'ERP: Offline';
+          erpStatusDiv.className = 'erp-status disconnected';
+        }
+      }
+    }
+
+    function showWarning(message) {
+      if (warningDiv) {
+        warningDiv.textContent = message;
+        warningDiv.style.display = 'block';
+      }
+    }
+
+    function hideWarning() {
+      if (warningDiv) warningDiv.style.display = 'none';
+    }
+
+    async function validateCartWithERP(cartItems) {
+      const validatedCart = [];
+      for (const item of cartItems) {
+        try {
+          const stockResponse = await api.get(`/api/erp/stock/${item.productId}`);
+          validatedCart.push({
+            ...item,
+            maxQuantity: stockResponse.stockLevel,
+            canOrder: stockResponse.stockLevel >= item.quantity,
+            currentStock: stockResponse.stockLevel,
+            lastStockCheck: stockResponse.timestamp
+          });
+        } catch {
+          validatedCart.push({
+            ...item,
+            maxQuantity: item.quantity,
+            canOrder: true,
+            stockCheckFailed: true
+          });
+        }
+      }
+      return validatedCart;
+    }
+
+    function renderCart(cartItems) {
+      if (!cartItems || cartItems.length === 0) {
+        cartDiv.innerHTML = "<p>Your cart is empty</p>";
+        updateTotal(0);
+        return;
+      }
+
+      let total = 0;
+      const cartHTML = cartItems.map(item => {
+        const itemTotal = item.price * item.quantity;
+        total += itemTotal;
+        const stockStatusClass = item.stockCheckFailed ? 'stock-unknown' : item.canOrder ? 'stock-in-stock' : 'stock-out-of-stock';
+        const stockStatusText = item.stockCheckFailed ? '⚠️ Stock check unavailable' : item.canOrder ? `${item.currentStock} in stock` : `Only ${item.currentStock} available`;
+
+        return `
+          <div class="cart-item ${!item.canOrder ? 'out-of-stock' : ''}" data-product-id="${item.productId}">
+            <img src="${item.image || ''}" alt="${item.name}" width="80">
+            <div class="cart-item-details">
+              <p><strong>${item.name}</strong></p>
+              <p>Price: $${item.price} each</p>
+              <div class="stock-status ${stockStatusClass}">
+                <strong>Stock:</strong> ${stockStatusText}
+                ${item.lastStockCheck ? `<br><small>Checked: ${new Date(item.lastStockCheck).toLocaleTimeString()}</small>` : ''}
+              </div>
+              ${item.description ? `<p style="color: #666; font-size: 0.9rem;">${item.description}</p>` : ''}
+            </div>
+            <div class="cart-item-controls">
+              <div class="quantity-controls">
+                <button class="qty-btn" data-action="minus" data-product-id="${item.productId}" ${item.quantity <= 1 ? 'disabled' : ''}>-</button>
+                <span class="quantity">${item.quantity}</span>
+                <button class="qty-btn" data-action="plus" data-product-id="${item.productId}" ${!item.canOrder || item.quantity >= item.maxQuantity ? 'disabled' : ''}>+</button>
+              </div>
+              <p><strong>Item Total: $${itemTotal.toFixed(2)}</strong></p>
+              <button class="remove-btn" data-product-id="${item.productId}">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      cartDiv.innerHTML = cartHTML;
+      updateTotal(total);
+
+      const hasOutOfStock = cartItems.some(item => !item.canOrder);
+      if (checkoutBtn) {
+        checkoutBtn.disabled = hasOutOfStock;
+        hasOutOfStock ? showWarning('Some items are out of stock. Update cart before checkout.') : hideWarning();
+      }
+
+      attachCartEventListeners();
+    }
+
+    function updateTotal(total) {
+      if (totalPriceEl) totalPriceEl.innerHTML = `<strong>Total:</strong> $${total.toFixed(2)}`;
+      if (cartTotalEl) cartTotalEl.textContent = total.toFixed(2);
+    }
+
+    function attachCartEventListeners() {
+      document.querySelectorAll(".qty-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const productId = btn.dataset.productId;
+          const action = btn.dataset.action;
+          await updateCartQuantity(productId, action);
+        });
+      });
+
+      document.querySelectorAll(".remove-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const productId = btn.dataset.productId;
+          await removeFromCart(productId);
+        });
+      });
+    }
+
+    async function updateCartQuantity(productId, action) {
+      try {
+        const currentCart = await api.get(`/api/cart/${customer.id}`);
+        const itemIndex = currentCart.findIndex(item => item.productId === productId);
+        if (itemIndex === -1) return;
+
+        if (action === "plus") {
+          const stockResponse = await api.get(`/api/erp/stock/${productId}`);
+          if ((currentCart[itemIndex].quantity + 1) > stockResponse.stockLevel) {
+            alert(`❌ Only ${stockResponse.stockLevel} items available`);
+            await loadCart();
+            return;
+          }
+          currentCart[itemIndex].quantity += 1;
+        } else if (action === "minus" && currentCart[itemIndex].quantity > 1) {
+          currentCart[itemIndex].quantity -= 1;
+        }
+
+        await api.put(`/api/cart/${customer.id}/update`, { cart: currentCart });
+        await loadCart();
+      } catch (error) {
+        console.error('❌ Error updating quantity:', error);
+        alert('Failed to update quantity');
+      }
+    }
+
+    async function removeFromCart(productId) {
+      try {
+        const currentCart = await api.get(`/api/cart/${customer.id}`);
+        const updatedCart = currentCart.filter(item => item.productId !== productId);
+        await api.put(`/api/cart/${customer.id}/update`, { cart: updatedCart });
+        await loadCart();
+      } catch {
+        alert('Failed to remove item from cart');
+      }
+    }
+
+    async function loadCart() {
+      try {
+        const cartItems = await api.get(`/api/cart/${customer.id}`);
+        if (!cartItems || cartItems.length === 0) {
+          emptyCartMessage.classList.remove("hidden");
+          checkoutSection.classList.add("hidden");
+          hideWarning();
+          return [];
+        }
+        emptyCartMessage.classList.add("hidden");
+        checkoutSection.classList.remove("hidden");
+        const validatedCart = await validateCartWithERP(cartItems);
+        renderCart(validatedCart);
+        return validatedCart;
+      } catch {
+        cartDiv.innerHTML = "<p class='error'>Error loading cart. Please try again.</p>";
+        return [];
+      }
+    }
+
+    // ✅ Enhanced checkout with detailed debugging
+    checkoutBtn.addEventListener("click", async () => {
+      try {
+        const cartItems = await api.get(`/api/cart/${customer.id}`);
+        if (!cartItems || cartItems.length === 0) return alert("Your cart is empty");
+
+        const validatedCart = await validateCartWithERP(cartItems);
+        const outOfStockItems = validatedCart.filter(item => !item.canOrder);
+        if (outOfStockItems.length > 0) {
+          alert('❌ Some items are out of stock. Update cart first.');
+          await loadCart();
+          return;
+        }
+
+        checkoutBtn.disabled = true;
+        const originalText = checkoutBtn.textContent;
+        checkoutBtn.textContent = 'Processing with ERP...';
+
+        const completeOrderItems = cartItems.map(item => ({
+          productId: item.productId,
+          name: item.name,
+          price: item.price,
+          image: item.image,
+          description: item.description || '',
+          category: item.category || '',
+          quantity: item.quantity,
+          isERPProduct: item.isERPProduct || item.productId.startsWith('ERP-')
+        }));
+
+        const total = completeOrderItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+        const orderData = {
+          customer: {
+            id: customer.id,
+            name: customer.name,
+            email: customer.email
+          },
+          customerName: customer.name,
+          customerEmail: customer.email,
+          items: completeOrderItems,
+          totalAmount: total,
+          totalPrice: total,
+          shippingAddress: customer.address || "",
+          paymentMethod: "credit_card"
+        };
+
+        console.log("🛒 Sending order to backend:", orderData);
+
+        // 🆕 Enhanced debugging
+        const startTime = Date.now();
+        const response = await api.post("/api/orders", orderData);
+        const endTime = Date.now();
+        
+        console.log("✅ Order API Response:", response);
+        console.log(`⏱️ Response time: ${endTime - startTime}ms`);
+        console.log("📊 Response status:", response.status);
+        console.log("🔍 Full response data:", JSON.stringify(response, null, 2));
+
+        // 🆕 Check if ERP sync was attempted
+        if (response.erpSyncAttempted !== undefined) {
+          console.log("🔄 ERP Sync Attempted:", response.erpSyncAttempted);
+        }
+        if (response.erpOrderId) {
+          console.log("🏷️ ERP Order ID:", response.erpOrderId);
+        }
+        if (response.erpError) {
+          console.error("❌ ERP Sync Error:", response.erpError);
+        }
+
+        if (response.success) {
+          await api.put(`/api/cart/${customer.id}/update`, { cart: [] });
+          alert(`✅ Order placed successfully! ${response.erpOrderId ? 'ERP Order ID: ' + response.erpOrderId : ''}`);
+          window.location.href = "orders.html";
+        } else {
+          throw new Error(response.error || 'Order creation failed');
+        }
+
+      } catch (error) {
+        console.error('❌ Checkout error:', error);
+        console.error('🔍 Error details:', {
+          message: error.message,
+          response: error.response?.data,
+          status: error.response?.status
+        });
+        alert(`❌ Checkout failed: ${error.message || 'Please try again.'}`);
+        checkoutBtn.disabled = false;
+        checkoutBtn.textContent = 'Proceed to Checkout';
+      }
+    });
+
+    refreshStockBtn.addEventListener("click", async () => {
+      refreshStockBtn.disabled = true;
+      refreshStockBtn.textContent = 'Refreshing...';
+      await loadCart();
+      refreshStockBtn.disabled = false;
+      refreshStockBtn.textContent = '🔄 Refresh Stock';
+    });
+
+    if (window.innerWidth >= 768) {
+      renderDesktopNav();
+      mobileFooterNav.style.display = 'none';
+    } else {
+      navLinks.style.display = 'none';
+      renderMobileNav();
+    }
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768) {
+        navLinks.style.display = 'block';
+        mobileFooterNav.style.display = 'none';
+        renderDesktopNav();
+      } else {
+        navLinks.style.display = 'none';
+        mobileFooterNav.style.display = 'flex';
+        renderMobileNav();
+      }
+    });
+
+    checkERPStatus();
+    loadCart();
+    setInterval(checkERPStatus, 30000);
+  </script>
+</body>
+</html>

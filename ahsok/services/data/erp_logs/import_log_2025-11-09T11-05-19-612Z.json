@@ -1,0 +1,13 @@
+{
+  "timestamp": "2025-11-09T11:05:19.614Z",
+  "file": "new_products.json",
+  "imported": 0,
+  "updated": 0,
+  "skipped": 0,
+  "errors": [
+    {
+      "reason": "Critical import failure",
+      "error": "JSON root should be an array of products"
+    }
+  ]
+}

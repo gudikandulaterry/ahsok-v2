@@ -1,0 +1,18 @@
+"productId","name","description","price","stock"
+1,"Zebronics Zeb- Crystal Clear Web Camera","High-definition webcam with clear 1080p video quality, built-in microphone, and plug-and-play USB connectivity.",49,0
+2,"Logitech MX Master 3 Wireless Mouse","Ergonomic wireless mouse with advanced tracking, customizable buttons, and long battery life for productivity.",99,0
+3,"Apple MacBook Air M2 13-inch","Ultra-slim laptop with Apple M2 chip, 8GB RAM, 256GB SSD, and stunning Retina display for smooth computing.",999,0
+4,"Sony WH-1000XM5 Wireless Noise-Cancelling Headphones","Over-ear headphones with industry-leading noise cancellation, crystal-clear audio, and 30-hour battery life.",349,0
+5,"Dell UltraSharp 24-inch IPS Monitor","Full HD monitor with ultra-thin bezels, vivid colors, and ergonomic stand for professional and home use.",199,0
+6,"Corsair K70 RGB Mechanical Keyboard","High-performance mechanical keyboard with Cherry MX switches, dynamic RGB lighting, and durable aluminum frame.",129,0
+7,"Black Yeti USB Condenser Microphone","Professional USB microphone with multiple pickup patterns, perfect for streaming, podcasting, and recording.",129,0
+8,"Anker PowerCore 10000 Portable Charger","Compact power bank with high-speed charging, capable of fully charging smartphones multiple times.",35,0
+9,"JBL Flip 6 Portable Waterproof Bluetooth Speaker","Rugged portable speaker with deep bass, 12-hour battery, and waterproof design for outdoor adventures.",99,0
+10,"Samsung Galaxy S23 Smartphone","Flagship smartphone with 6.1-inch Dynamic AMOLED display, 8GB RAM, 128GB storage, and advanced camera system.",799,0
+11,"HP Envy 6055e All-in-One Wireless Printer","Versatile wireless printer with mobile printing, scanning, copying, and automatic document feeder.",149,0
+12,"Fitbit Charge 6 Fitness Smartwatch","Advanced fitness tracker with heart rate monitoring, GPS, sleep tracking, and long battery life.",129,0
+13,"TP-Link Archer AX50 WiFi 6 Router","High-speed dual-band WiFi 6 router with 3000 Mbps connectivity, advanced security, and easy setup.",129,0
+14,"Seagate Backup Plus 1TB External Hard Drive","Portable external HDD with fast USB 3.0 connectivity, perfect for backing up files and media.",59,0
+15,"Samsung 870 EVO 500GB SATA SSD","Reliable and high-speed SSD with 500GB capacity, perfect for faster boot times and data transfer.",79,0
+"TEST-1001","Test Product 1","",99.99,10
+"TEST-1002","Test Product 2","",49.99,20

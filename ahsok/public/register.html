@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Web Shop</title>
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const navLinks = document.querySelector('header nav');
+      const customer = JSON.parse(localStorage.getItem('customer'));
+
+      if (customer) {
+        navLinks.innerHTML = `
+          <a href="index.html">Home</a> |
+          <a href="cart.html">Cart</a> |
+          <a href="orders.html">Orders</a> |
+          <a href="profile.html">${customer.name}</a>
+        `;
+      } else {
+        navLinks.innerHTML = `
+          <a href="index.html">Home</a> |
+          <a href="login.html">Login</a> |
+          <a href="register.html">Register</a>
+        `;
+      }
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <h1>🛍️ Simple Web Shop</h1>
+    <nav>
+      <a href="index.html">Home</a> |
+      <a href="login.html">Login</a> |
+      <a href="cart.html">Cart</a> |
+      <a href="orders.html">Orders</a>
+    </nav>
+  </header>
+
+  <main class="form-container">
+    <h2>Create Account</h2>
+
+  <form id="registerForm" enctype="multipart/form-data">
+      <input id="name" name="name" type="text" placeholder="Full Name" required />
+      <input id="email" name="email" type="email" placeholder="Email" required />
+      <input id="address" name="address" type="text" placeholder="Address" required />
+      <input id="password" name="password" type="password" placeholder="Password" required />
+      <label for="profileImage">Profile Image:</label>
+      <input id="profileImage" name="profileImage" type="file" accept="image/*" />
+      <button type="submit">Register</button>
+    </form>
+    <p class="login-link">Already have an account? <a href="login.html">Login here</a></p>
+  </main>
+
+ <script>
+const form = document.getElementById("registerForm");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const formData = new FormData();
+  formData.append("name", document.getElementById("name").value.trim());
+  formData.append("email", document.getElementById("email").value.trim());
+  formData.append("address", document.getElementById("address").value.trim());
+  formData.append("password", document.getElementById("password").value.trim());
+
+  const fileInput = document.getElementById("profileImage");
+  if (fileInput.files.length > 0) {
+    formData.append("profileImage", fileInput.files[0]);
+  }
+
+  try {
+    console.log("Submitting registration...");
+    const res = await fetch("/api/customers", {
+      method: "POST",
+      body: formData, // ✅ no headers — FormData handles it
+    });
+
+    console.log("Registration response status:", res.status);
+    const data = await res.json();
+    console.log("Registration response data:", data);
+
+    if (res.ok) {
+      alert("✅ Registration successful! You can now log in.");
+      window.location.href = "login.html";
+    } else {
+      console.error("Registration failed:", data.error);
+      alert("❌ " + (data.error || "Failed to register"));
+    }
+  } catch (err) {
+    console.error("Registration error:", err);
+    alert("❌ Server error while registering. Please check the console for details.");
+  }
+});
+</script>
+
+</body>
+</html>

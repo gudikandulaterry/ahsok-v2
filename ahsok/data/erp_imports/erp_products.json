@@ -1,0 +1,16 @@
+[
+  {
+    "productId": "P001",
+    "name": "Laptop",
+    "description": "High-end laptop",
+    "price": 1200,
+    "stock": 10
+  },
+  {
+    "productId": "P002",
+    "name": "Mouse",
+    "description": "Wireless mouse",
+    "price": 20,
+    "stock": 50
+  }
+]

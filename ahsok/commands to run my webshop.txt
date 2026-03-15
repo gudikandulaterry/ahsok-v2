@@ -1,0 +1,7 @@
+check erp status:curl http://localhost:5000/api/erp/status
+upload an ERP file:curl -X POST -F "erpFile=@/path/to/your/erp_products.json" http://localhost:5000/api/erp/upload
+Trigger import:curl -X POST http://localhost:5000/api/erp/import
+
+
+
+MANUAL IMPORT PROCESS:npm run erp:import

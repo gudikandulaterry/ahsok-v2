@@ -1,0 +1,13 @@
+{
+  "timestamp": "2025-11-09T10:32:36.949Z",
+  "file": "erp_products.json",
+  "imported": 0,
+  "updated": 0,
+  "skipped": 0,
+  "errors": [
+    {
+      "reason": "Import failed",
+      "error": "Unexpected token '﻿', \"﻿[\n  {\n   \"... is not valid JSON"
+    }
+  ]
+}

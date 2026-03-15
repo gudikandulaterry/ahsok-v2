@@ -1,0 +1,47 @@
+{
+  "name": "ahsok",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "server.js",
+  "description": "A simple full-stack e-commerce web application built with HTML, CSS, JavaScript, and Node.js (Express). It allows users to register, log in, browse products, manage a shopping cart, place orders, and view order history.",
+  "author": "",
+  "license": "ISC",
+  "keywords": [],
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "sync:manual": "curl -X POST http://localhost:5000/api/sync/trigger",
+    "sync:products": "curl -X POST http://localhost:5000/api/sync/trigger -H 'Content-Type: application/json' -d '{\"type\":\"products\"}'",
+    "sync:orders": "curl -X POST http://localhost:5000/api/sync/trigger -H 'Content-Type: application/json' -d '{\"type\":\"orders\"}'",
+    "check:health": "curl http://localhost:5000/api/health",
+    "check:erp": "curl http://localhost:5000/api/health | grep -o '\"erp\":{[^}]*}'",
+    "check:status": "curl http://localhost:5000/api/erp/status",
+    "sync:status": "curl http://localhost:5000/api/orders/sync/status",
+    "test:erp": "curl http://localhost:5000/api/erp/health",
+    "test:products": "curl http://localhost:5000/api/products",
+    "test:orders": "curl http://localhost:5000/api/orders",
+    "db:stats": "curl http://localhost:5000/api/orders/stats/summary",
+    "clear:cache": "curl -X DELETE http://localhost:5000/api/cache/clear",
+    "logs:sync": "tail -f data/erp_logs/erp_sync.log",
+    "erp:export": "node scripts/erp_export.js",
+    "erp:import": "node scripts/erp_import.js"
+  },
+  "dependencies": {
+    "axios": "^1.13.2",
+    "bcrypt": "^6.0.0",
+    "bcryptjs": "^3.0.3",
+    "body-parser": "^2.2.0",
+    "cors": "^2.8.5",
+    "csv-parser": "^3.2.0",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "json2csv": "^6.0.0-alpha.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.19.3",
+    "multer": "^2.0.2",
+    "uuid": "^13.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.0"
+  }
+}

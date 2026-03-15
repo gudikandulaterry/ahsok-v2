@@ -1,0 +1,18 @@
+[
+    {
+        "productId":  "ERP-MULTI-001",
+        "price":  111.11,
+        "name":  "Multi Product 1",
+        "stock":  10,
+        "category":  "Multi Items",
+        "brand":  "MultiCo"
+    },
+    {
+        "productId":  "ERP-MULTI-002",
+        "price":  222.22,
+        "name":  "Multi Product 2",
+        "stock":  20,
+        "category":  "Multi Items",
+        "brand":  "MultiCo"
+    }
+]

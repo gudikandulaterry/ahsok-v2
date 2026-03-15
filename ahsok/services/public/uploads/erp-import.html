@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP File Integration</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #4CAF50, #2E7D32);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 30px;
+        }
+        
+        .feature-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-color: #4CAF50;
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: #4CAF50;
+            margin-bottom: 15px;
+        }
+        
+        .feature-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+        
+        .feature-card p {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .btn:hover {
+            background: #388E3C;
+            transform: scale(1.05);
+        }
+        
+        .btn-export {
+            background: #FF9800;
+        }
+        
+        .btn-export:hover {
+            background: #F57C00;
+        }
+        
+        .btn-status {
+            background: #9C27B0;
+        }
+        
+        .btn-status:hover {
+            background: #7B1FA2;
+        }
+        
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            margin: 15px 0;
+            border: 2px dashed #4CAF50;
+            border-radius: 5px;
+            background: #f8fff8;
+        }
+        
+        .status-output {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            border-left: 5px solid #4CAF50;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #2E7D32;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .success { background: #4CAF50; }
+        .error { background: #f44336; }
+        .info { background: #2196F3; }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f1f1f1;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #4CAF50;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-file-import"></i> ERP File Integration System</h1>
+            <p>Transfer product data between ERP and Web Shop using JSON files</p>
+        </div>
+        
+        <div class="features-grid">
+            <!-- Upload Card -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h3>1. Upload ERP File</h3>
+                <p>Upload JSON file exported from your ERP system containing product data</p>
+                <input type="file" id="erpFileInput" accept=".json">
+                <button class="btn" onclick="uploadERPFile()">
+                    <i class="fas fa-upload"></i> Upload File
+                </button>
+            </div>
+            
+            <!-- Import Card -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-database"></i>
+                </div>
+                <h3>2. Import Products</h3>
+                <p>Import products from uploaded files into the web shop database</p>
+                <button class="btn" onclick="importERPProducts()">
+                    <i class="fas fa-file-import"></i> Import Products
+                </button>
+            </div>
+            
+            <!-- Export Card -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-file-export"></i>
+                </div>
+                <h3>3. Export Products</h3>
+                <p>Export current products from web shop to JSON file for ERP system</p>
+                <button class="btn btn-export" onclick="exportERPProducts()">
+                    <i class="fas fa-download"></i> Export to File
+                </button>
+            </div>
+            
+            <!-- Status Card -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <h3>4. System Status</h3>
+                <p>Check file system status, import/export logs, and ERP connectivity</p>
+                <button class="btn btn-status" onclick="checkERPStatus()">
+                    <i class="fas fa-info-circle"></i> Check Status
+                </button>
+                <div id="erpStatusOutput" class="status-output">
+                    Click "Check Status" to see system information
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>ERP File Integration System | Web Shop Synchronization</p>
+            <a href="index.html" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 
+                                   type === 'error' ? 'exclamation-circle' : 
+                                   'info-circle'}"></i> ${message}
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.5s';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 500);
+            }, 3000);
+        }
+        
+        // 1. Upload File
+        async function uploadERPFile() {
+            const fileInput = document.getElementById('erpFileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showNotification('Please select a JSON file first', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('erpFile', file);
+            
+            try {
+                showNotification('Uploading file...', 'info');
+                const response = await fetch('/api/erp/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification(`File uploaded: ${result.filename}`, 'success');
+                } else {
+                    showNotification(`Upload failed: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showNotification('Upload failed: ' + error.message, 'error');
+            }
+        }
+        
+        // 2. Import Products
+        async function importERPProducts() {
+            try {
+                showNotification('Importing products from file...', 'info');
+                const response = await fetch('/api/erp/import', {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification('✅ Products imported successfully!', 'success');
+                    // You can add product refresh here if needed
+                } else {
+                    showNotification(`Import failed: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showNotification('Import failed: ' + error.message, 'error');
+            }
+        }
+        
+        // 3. Export Products
+        async function exportERPProducts() {
+            try {
+                showNotification('Exporting products to file...', 'info');
+                const response = await fetch('/api/erp/export', {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification('✅ Products exported to file!', 'success');
+                } else {
+                    showNotification(`Export failed: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showNotification('Export failed: ' + error.message, 'error');
+            }
+        }
+        
+        // 4. Check Status
+        async function checkERPStatus() {
+            try {
+                showNotification('Checking system status...', 'info');
+                const response = await fetch('/api/erp/status');
+                const result = await response.json();
+                
+                const statusDiv = document.getElementById('erpStatusOutput');
+                
+                let statusHTML = '<strong>📂 File System Status</strong><br><br>';
+                
+                // Import files
+                statusHTML += `<strong>Import Files (${result.imports.files.length}):</strong><br>`;
+                if (result.imports.files.length > 0) {
+                    result.imports.files.forEach(file => {
+                        statusHTML += `• ${file.name} (${Math.round(file.size/1024)}KB)<br>`;
+                    });
+                } else {
+                    statusHTML += 'No import files found<br>';
+                }
+                
+                statusHTML += '<br>';
+                
+                // Export files
+                statusHTML += `<strong>Export Files (${result.exports.files.length}):</strong><br>`;
+                if (result.exports.files.length > 0) {
+                    result.exports.files.forEach(file => {
+                        statusHTML += `• ${file.name} (${Math.round(file.size/1024)}KB)<br>`;
+                    });
+                } else {
+                    statusHTML += 'No export files found<br>';
+                }
+                
+                statusHTML += '<br>';
+                
+                // System status
+                statusHTML += `<strong>System Status:</strong><br>`;
+                statusHTML += `• ERP Service: ${result.sync.erpService}<br>`;
+                statusHTML += `• Auto Sync: ${result.sync.autoSyncEnabled ? '✅ Enabled' : '❌ Disabled'}<br>`;
+                statusHTML += `• Periodic Sync: ${result.sync.periodicSync || '5 minutes'}<br>`;
+                
+                statusDiv.innerHTML = statusHTML;
+                
+            } catch (error) {
+                showNotification('Failed to get status: ' + error.message, 'error');
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-check status on page load
+            setTimeout(checkERPStatus, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "products": [
+    {
+      "productId": "ERP-FILE-001",
+      "name": "Laptop Pro",
+      "description": "Imported from ERP file",
+      "price": 1299.99,
+      "stock": 50,
+      "category": "Electronics"
+    },
+    {
+      "productId": "ERP-FILE-002", 
+      "name": "Wireless Mouse",
+      "description": "Ergonomic wireless mouse",
+      "price": 29.99,
+      "stock": 100,
+      "category": "Accessories"
+    }
+  ]
+}

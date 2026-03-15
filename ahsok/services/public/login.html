@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Web Shop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+<a href="index.html" class="logo">
+        <img src="/Images/logo.png" alt="Web Shop Logo">
+      </a>        <nav id="navLinks"></nav>
+  </header>
+
+  <main class="form-container">
+    <h2>Login</h2>
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="Email" required><br>
+      <input type="password" id="password" placeholder="Password" required><br>
+      <button type="submit">Login</button>
+    </form>
+    <p class="login-link">Don't have an account? <a href="register.html">Register here</a></p>
+  </main>
+
+  <script>
+    // Dynamic header
+    const navLinks = document.getElementById('navLinks');
+    const customer = JSON.parse(localStorage.getItem('customer'));
+
+    if (customer) {
+              if (window.innerWidth >= 768) {
+
+      navLinks.innerHTML = `
+        <a href="index.html">Home</a> |
+        <a href="cart.html">Cart</a> |
+        <a href="orders.html">Orders</a> |
+        <a href="profile.html">${customer.name}</a>
+      `;
+              }
+    } else {
+      navLinks.innerHTML = `
+        <a href="index.html">Home</a> |
+        <a href="login.html">Login</a> |
+        <a href="register.html">Register</a>
+      `;
+    }
+
+    // Login form
+    const loginForm = document.getElementById('loginForm');
+    loginForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      try {
+        const res = await fetch("/api/customers/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          localStorage.setItem('customer', JSON.stringify(data.customer));
+          alert("Login successful!");
+          window.location.href = "index.html";
+        } else {
+          alert(data.error);
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Login failed");
+      }
+    });
+  </script>
+  
+</body>
+</html>

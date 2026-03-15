@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile - Web Shop</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+   
+
+    .profile-container {
+      max-width: 400px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .profile-container h2 {
+      margin-bottom: 20px;
+      font-size: 1.8em;
+      color: #222;
+    }
+
+    .profile-image {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid #ff9900;
+      margin-bottom: 15px;
+    }
+
+    #profileInfo p {
+      margin: 8px 0;
+      font-size: 1em;
+      color: #333;
+    }
+
+    #logoutBtn {
+      margin-top: 20px;
+      background-color: #1e6bc9ff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    #logoutBtn:hover {
+      background-color: #4136d9ff;
+    }
+
+    .mobile-footer-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: #fff;
+      border-top: 1px solid #ddd;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      z-index: 10;
+    }
+
+    .mobile-footer-nav a {
+      text-decoration: none;
+      color: #333;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .mobile-footer-nav .icon {
+      display: block;
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+<a href="index.html" class="logo">
+        <img src="public/logo.jpg" alt="Web Shop Logo">
+      </a>    
+          <nav id="navLinks"></nav>
+  </header>
+
+  <main class="profile-container">
+    <h2>User Profile</h2>
+    <div id="profileInfo"></div>
+    <button id="logoutBtn">Logout</button>
+  </main>
+
+  <!-- Mobile Footer Navigation -->
+  <nav class="mobile-footer-nav" id="mobileFooterNav"></nav>
+
+  <script>
+    const navLinks = document.getElementById("navLinks");
+    const mobileFooterNav = document.getElementById("mobileFooterNav");
+    const profileInfo = document.getElementById("profileInfo");
+    const customer = JSON.parse(localStorage.getItem("customer"));
+
+    // Functions for nav rendering
+    function renderDesktopNav() {
+      if (!navLinks || !customer) return;
+      navLinks.innerHTML = `
+        <a href="index.html">Home</a> |
+        <a href="cart.html">Cart</a> |
+        <a href="orders.html">Orders</a> |
+        <a href="profile.html">${customer.name}</a>
+      `;
+    }
+
+    function renderMobileNav() {
+      if (!mobileFooterNav || !customer) return;
+      mobileFooterNav.innerHTML = `
+        <a href="index.html"><span class="icon">🏠</span><span class="label">Home</span></a>
+        <a href="cart.html"><span class="icon">🛒</span><span class="label">Cart</span></a>
+        <a href="orders.html"><span class="icon">📦</span><span class="label">Orders</span></a>
+        <a href="profile.html"><span class="icon">👤</span><span class="label">Profile</span></a>
+      `;
+    }
+
+    // Profile rendering
+    if (customer) {
+      const imageSrc = customer.profileImage
+        ? customer.profileImage
+        : "data/uploads/default-avatar.png";
+
+      profileInfo.innerHTML = `
+        <img src="${imageSrc}" alt="Profile Image" class="profile-image" />
+        <p><strong>Name:</strong> ${customer.name}</p>
+        <p><strong>Email:</strong> ${customer.email}</p>
+        <p><strong>Address:</strong> ${customer.address}</p>
+        <p><strong>Last Login:</strong> ${customer.lastLogin || "Never"}</p>
+      `;
+    } else {
+      navLinks.innerHTML = `
+        <a href="index.html">Home</a> |
+        <a href="login.html">Login</a> |
+        <a href="register.html">Register</a>
+      `;
+      profileInfo.innerHTML = "<p>You are not logged in. <a href='login.html'>Login here</a></p>";
+      document.getElementById("logoutBtn").style.display = "none";
+    }
+
+    // Initial nav rendering based on screen width
+    if (window.innerWidth >= 768) {
+      renderDesktopNav();
+      mobileFooterNav.style.display = "none";
+    } else {
+      navLinks.style.display = "none";
+      renderMobileNav();
+    }
+
+    // Handle resize for responsiveness
+    window.addEventListener("resize", () => {
+      if (window.innerWidth >= 768) {
+        navLinks.style.display = "block";
+        mobileFooterNav.style.display = "none";
+        renderDesktopNav();
+      } else {
+        navLinks.style.display = "none";
+        mobileFooterNav.style.display = "flex";
+        renderMobileNav();
+      }
+    });
+
+    // Logout
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("customer");
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>

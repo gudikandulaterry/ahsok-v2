@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Product Details</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Add this CSS for the export section */
+    .export-test-container {
+      padding: 20px; 
+      border: 1px solid #ccc; 
+      margin: 20px; 
+      border-radius: 5px;
+      background-color: #f9f9f9;
+    }
+    
+    .export-test-container h3 {
+      margin-top: 0;
+      color: #333;
+    }
+    
+    .export-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    
+    .export-btn {
+      padding: 10px 15px;
+      margin: 5px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    
+    .export-btn:hover {
+      background-color: #0056b3;
+    }
+    
+    .export-btn.csv {
+      background-color: #28a745;
+    }
+    
+    .export-btn.csv:hover {
+      background-color: #1e7e34;
+    }
+    
+    .export-btn.test {
+      background-color: #6c757d;
+    }
+    
+    .export-btn.test:hover {
+      background-color: #545b62;
+    }
+    
+    .export-btn.files {
+      background-color: #17a2b8;
+    }
+    
+    .export-btn.files:hover {
+      background-color: #117a8b;
+    }
+    
+    #exportStatus {
+      margin-top: 15px;
+      padding: 10px;
+      background-color: white;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    
+    .export-file-list {
+      list-style: none;
+      padding: 0;
+    }
+    
+    .export-file-list li {
+      padding: 8px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .export-file-list li:last-child {
+      border-bottom: none;
+    }
+    
+    .file-download-btn {
+      padding: 3px 8px;
+      background-color: #17a2b8;
+      color: white;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    
+    .file-download-btn:hover {
+      background-color: #138496;
+    }
+  </style>
+</head>
+<body>
+  <header>
+   <a href="index.html" class="logo">
+        <img src="/Images/logo.png" alt="Web Shop Logo">
+      </a>    
+    <nav></nav>
+  </header>
+
+  <main>
+    <div id="productDetail" class="product-detail-container"></div>
+    
+    <!-- ADDED: ERP Export Test Section -->
+    <div class="export-test-container">
+      <h3>🔄 ERP Export Test</h3>
+      <p>Export your products data in different formats:</p>
+      
+      <div class="export-buttons">
+        <button class="export-btn" onclick="exportERPData('json')">Export as JSON</button>
+        <button class="export-btn csv" onclick="exportERPData('csv')">Export as CSV</button>
+        <button class="export-btn test" onclick="testExport()">Quick Test Download</button>
+        <button class="export-btn files" onclick="checkExportedFiles()">Check Exported Files</button>
+      </div>
+      
+      <div id="exportStatus">
+        <!-- Status messages will appear here -->
+      </div>
+    </div>
+    
+    <h2>Recommended Products</h2>
+    <div id="recommendedList" class="product-grid"></div>
+  </main>
+
+ <script type="module">
+import { get, post } from './js/api.js';
+
+const productDetail = document.getElementById('productDetail');
+const recommendedList = document.getElementById('recommendedList');
+const navLinks = document.querySelector('header nav');
+const mobileFooterNav = document.createElement('nav');
+mobileFooterNav.classList.add('mobile-footer-nav');
+document.body.appendChild(mobileFooterNav);
+
+const customer = JSON.parse(localStorage.getItem('customer') || 'null');
+
+const imageSrc = (customer && customer.profileImage) ? String(customer.profileImage) : "images/default-profile.png";
+// Function to render desktop nav
+function renderDesktopNav() {
+  if (!navLinks) return;
+  if (customer) {
+    navLinks.innerHTML = `
+      <a href="index.html">Home</a> |
+      <a href="cart.html">Cart</a> |
+      <a href="orders.html">Orders</a> |
+<a href="profile.html" class="profile-link">
+   ${customer.name} <img src="${imageSrc}" alt="Profile" class="nav-profile-img" />
+    
+  </a>      `;
+  } else {
+    navLinks.innerHTML = `
+      <a href="index.html">Home</a> |
+      <a href="login.html">Login</a> |
+      <a href="register.html">Register</a>
+    `;
+  }
+}
+
+// Function to render mobile footer nav
+function renderMobileNav() {
+  if (!mobileFooterNav) return;
+  if (customer) {
+    mobileFooterNav.innerHTML = `
+      <a href="index.html"><span class="icon">🏠</span><span class="label">Home</span></a>
+      <a href="cart.html"><span class="icon">🛒</span><span class="label">Cart</span></a>
+      <a href="orders.html"><span class="icon">📦</span><span class="label">Orders</span></a>
+          <a href="profile.html"><span class="icon"><img src="${imageSrc}" alt="Profile" class="nav-profile-icon" /></span><span class="label">Profile</span></a>
+    `;
+  } else {
+    mobileFooterNav.innerHTML = `
+      <a href="index.html"><span class="icon">🏠</span><span class="label">Home</span></a>
+      <a href="login.html"><span class="icon">🔑</span><span class="label">Login</span></a>
+      <a href="register.html"><span class="icon">✍️</span><span class="label">Register</span></a>
+      <a href="profile.html"><span class="icon">👤</span><span class="label">Profile</span></a>
+    `;
+  }
+}
+
+// Render navs based on screen width
+if (window.innerWidth >= 768) {
+  renderDesktopNav();
+  mobileFooterNav.style.display = 'none';
+} else {
+  navLinks.style.display = 'none';
+  renderMobileNav();
+}
+
+// Optional: handle resize dynamically
+window.addEventListener('resize', () => {
+  if (window.innerWidth >= 768) {
+    navLinks.style.display = 'block';
+    mobileFooterNav.style.display = 'none';
+    renderDesktopNav();
+  } else {
+    navLinks.style.display = 'none';
+    mobileFooterNav.style.display = 'flex';
+    renderMobileNav();
+  }
+});
+
+// Stock helper functions
+function getStockClass(stock) {
+  if (stock > 10) return 'in-stock';
+  if (stock > 0) return 'low-stock';
+  return 'out-of-stock';
+}
+
+function formatTime(timestamp) {
+  if (!timestamp) return 'Never';
+  const date = new Date(timestamp);
+  const now = new Date();
+  const diffMs = now - date;
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+  
+  if (diffMins < 1) return 'Just now';
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays < 7) return `${diffDays}d ago`;
+  return date.toLocaleDateString();
+}
+
+async function refreshStock(productId) {
+  try {
+    const response = await fetch(`/api/erp/stock/${productId}`, {
+      method: 'POST'
+    });
+    const result = await response.json();
+    
+    if (result.success) {
+      alert(`Stock updated: ${result.stock} available`);
+      // Reload the product details
+      loadProduct();
+    } else {
+      alert(`Failed to refresh stock: ${result.error || 'Unknown error'}`);
+    }
+  } catch (error) {
+    console.error('Stock refresh error:', error);
+    alert('Failed to refresh stock. Please try again.');
+  }
+}
+
+const params = new URLSearchParams(window.location.search);
+const productId = params.get('id');
+
+async function loadProduct() {
+  try {
+    // Try API first, then fallback to static data file if API returns empty
+    let products = [];
+    try {
+      products = await get('products');
+    } catch (err) {
+      console.warn('API /api/products failed:', err);
+      products = [];
+    }
+    if (!products || products.length === 0) {
+      try {
+        const staticRes = await fetch('/data/products.json');
+        if (staticRes.ok) products = await staticRes.json();
+      } catch (err) {
+        console.error('Failed to load /data/products.json', err);
+      }
+    }
+
+    const p = (products || []).find(item => String(item.id) === String(productId));
+
+    if (!p) {
+      productDetail.innerHTML = "<p>Product not found</p>";
+      return;
+    }
+
+    // Calculate EMI (example: 12 months, 5% annual)
+    const emi = (p.price * 1.05 / 12).toFixed(2);
+
+    const normalizeImagePath = (img) => {
+      if (!img) return img;
+      if (/^https?:\/\//i.test(img)) return img;
+      if (/data[\\\/]?Images[\\\/]/i.test(img)) {
+        const parts = img.split(/[/\\]/);
+        return '/Images/' + parts[parts.length - 1];
+      }
+      if (/^data[\\\/]/i.test(img)) return '/' + img.replace(/^\\/,'');
+      if (!img.startsWith('/')) return '/' + img;
+      return img;
+    };
+
+    productDetail.innerHTML = `
+      <div class="product-detail">
+        <div class="image-section">
+          <img src="${normalizeImagePath(p.image) || 'https://via.placeholder.com/250'}" alt="${p.name}" />
+        </div>
+        <div class="info-section">
+          <h2>${p.name}</h2>
+          <p><strong>Brand:</strong> ${p.brand}</p>
+          <p><strong>Rating:</strong> ${p.rating} ⭐</p>
+          <p><strong>Price:</strong> <span class="highlight-price">$${p.price}</span></p>
+          <p><strong>EMI (12 months):</strong> $${emi} / month</p>
+          
+          <!-- STOCK INFORMATION SECTION -->
+          <div class="stock-info">
+            <span class="stock-badge ${getStockClass(p.stock)}">
+              ${p.stock || 0} in stock
+            </span>
+            <small class="stock-source">
+              ${p.source === 'erp' ? '🔄 ERP' : '📦 Local'}
+              ${p.lastStockSync ? ` • Updated ${formatTime(p.lastStockSync)}` : ''}
+            </small>
+            ${p.source === 'erp' ? 
+              `<button onclick="refreshStock('${p.id}')" class="refresh-btn">🔄 Refresh</button>` 
+              : ''}
+          </div>
+          
+          <p><strong>Description:</strong> ${p.description}</p>
+          <button id="addCartBtn">Add to Cart</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('addCartBtn').addEventListener('click', async () => {
+      if (!customer) {
+        alert("Please login first");
+        window.location.href = "login.html";
+        return;
+      }
+      
+      // DEBUG: Check if customer ID and product ID are available
+      console.log('Customer ID:', customer.id);
+      console.log('Product ID:', p.id);
+      
+      try {
+        // FIXED: Send productId at root level, not nested inside product object
+        const result = await post('cart/add', { 
+          customerId: customer.id, 
+          productId: p.id,  // CHANGED: Moved productId to root level
+          product: { 
+            name: p.name,
+            price: p.price,
+            image: p.image,
+            quantity: 1
+          } 
+        });
+        
+        if (result?.cart) {
+          alert(`${p.name} added to your cart`);
+        } else throw new Error('Server did not return cart');
+      } catch (err) {
+        console.error('Add to cart error:', err);
+        alert("Failed to add product to cart");
+      }
+    });
+
+    // Show recommended products (shuffle)
+    const recommended = products.filter(prod => prod.id !== productId)
+                                .sort(() => 0.5 - Math.random())
+                                .slice(0, 4);
+
+    recommendedList.innerHTML = recommended.map(r => `
+      <div class="product-card">
+        <a href="product.html?id=${r.id}">
+          <img src="${r.image || 'https://via.placeholder.com/150'}" alt="${r.name}" class="product-image"/>
+          <h3>${r.name}</h3>
+        </a>
+        <p><strong>Price:</strong> <span class="highlight-price">$${r.price}</span></p>
+        <p><strong>Rating:</strong> ${r.rating} ⭐</p>
+        <!-- STOCK INFO FOR RECOMMENDED PRODUCTS -->
+        <div class="stock-info">
+          <span class="stock-badge ${getStockClass(r.stock)}">
+            ${r.stock || 0} in stock
+          </span>
+          <small class="stock-source">
+            ${r.source === 'erp' ? '🔄 ERP' : '📦 Local'}
+          </small>
+        </div>
+      </div>
+    `).join('');
+
+  } catch (err) {
+    console.error(err);
+    productDetail.innerHTML = "<p>Failed to load product details</p>";
+  }
+}
+
+// =============================================
+// EXPORT FUNCTIONS - ADDED BELOW
+// =============================================
+
+// Handle export/download
+async function exportERPData(format = 'json') {
+  try {
+    console.log(`📤 Exporting as ${format}...`);
+    
+    // Show loading
+    const exportStatus = document.getElementById('exportStatus');
+    exportStatus.innerHTML = `<p>⏳ Exporting as ${format.toUpperCase()}...</p>`;
+    
+    // Make API call
+    const response = await fetch('/api/erp/export', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        format: format,
+        entity: 'products'
+      })
+    });
+    
+    console.log('Response status:', response.status);
+    console.log('Response headers:', response.headers);
+    
+    if (!response.ok) {
+      throw new Error('Export failed with status: ' + response.status);
+    }
+    
+    // Get filename from headers
+    const contentDisposition = response.headers.get('content-disposition');
+    let filename = `erp_products_${Date.now()}.${format}`;
+    
+    if (contentDisposition) {
+      const match = contentDisposition.match(/filename="(.+)"/);
+      if (match) {
+        filename = match[1];
+      }
+    }
+    
+    // Convert response to blob and download
+    const blob = await response.blob();
+    
+    // Create download link
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+    
+    console.log(`✅ File downloaded: ${filename}`);
+    exportStatus.innerHTML = `
+      <p style="color: green;">✅ Export successful!</p>
+      <p>File: <strong>${filename}</strong></p>
+      <p>Size: ${(blob.size / 1024).toFixed(2)} KB</p>
+      <p><button onclick="checkExportedFiles()" class="file-download-btn">Check All Files</button></p>
+    `;
+    
+  } catch (error) {
+    console.error('❌ Export error:', error);
+    const exportStatus = document.getElementById('exportStatus');
+    exportStatus.innerHTML = `
+      <p style="color: red;">❌ Export failed: ${error.message}</p>
+      <p>Trying alternative method...</p>
+    `;
+    
+    // Try alternative method
+    tryAlternativeExport(format);
+  }
+}
+
+// Alternative method if fetch doesn't work
+function tryAlternativeExport(format) {
+  console.log('Trying alternative export method...');
+  
+  // Method: Direct form submission
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = '/api/erp/export';
+  
+  const formatInput = document.createElement('input');
+  formatInput.type = 'hidden';
+  formatInput.name = 'format';
+  formatInput.value = format;
+  form.appendChild(formatInput);
+  
+  const entityInput = document.createElement('input');
+  entityInput.type = 'hidden';
+  entityInput.name = 'entity';
+  entityInput.value = 'products';
+  form.appendChild(entityInput);
+  
+  document.body.appendChild(form);
+  form.submit();
+  document.body.removeChild(form);
+}
+
+// Simple test function
+function testExport() {
+  console.log('Testing export...');
+  const exportStatus = document.getElementById('exportStatus');
+  exportStatus.innerHTML = `<p>🔧 Testing download functionality...</p>`;
+  
+  // Direct download test
+  window.location.href = '/api/erp/test-download?format=json';
+  
+  // Update status after a delay
+  setTimeout(() => {
+    exportStatus.innerHTML += `<p>✅ Test download initiated. Check your downloads folder.</p>`;
+  }, 1000);
+}
+
+// Check what files have been exported
+async function checkExportedFiles() {
+  const exportStatus = document.getElementById('exportStatus');
+  exportStatus.innerHTML = '⏳ Checking exported files...';
+  
+  try {
+    const response = await fetch('/api/erp/files');
+    const data = await response.json();
+    
+    if (data.success) {
+      let html = `<p><strong>Export Directory:</strong> ${data.directory}</p>`;
+      html += `<p><strong>Files Found:</strong> ${data.count}</p>`;
+      
+      if (data.files && data.files.length > 0) {
+        html += '<ul class="export-file-list">';
+        data.files.forEach(file => {
+          const fileSize = (file.size / 1024).toFixed(2);
+          const createdDate = new Date(file.created).toLocaleString();
+          
+          html += `<li>
+            <div>
+              <strong>${file.name}</strong><br>
+              <small>Size: ${fileSize} KB | Created: ${createdDate}</small>
+            </div>
+            <button onclick="downloadFile('${file.name}')" class="file-download-btn">
+              Download
+            </button>
+          </li>`;
+        });
+        html += '</ul>';
+      } else {
+        html += '<p>No export files found yet. Try exporting first.</p>';
+      }
+      
+      exportStatus.innerHTML = html;
+    } else {
+      exportStatus.innerHTML = `<p style="color: red;">❌ Error: ${data.error || 'Unknown error'}</p>`;
+    }
+  } catch (error) {
+    console.error('Error checking files:', error);
+    exportStatus.innerHTML = `<p style="color: red;">❌ Error checking files: ${error.message}</p>`;
+  }
+}
+
+// Download specific file
+function downloadFile(filename) {
+  console.log(`Downloading file: ${filename}`);
+  window.location.href = `/api/erp/download/${filename}`;
+}
+
+// Load the product when page loads
+loadProduct();
+  </script>
+
+</body>
+</html>
